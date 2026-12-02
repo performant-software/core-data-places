@@ -36,6 +36,21 @@ const editioncrafterConfigFields: TinaField<false>[] = [{
   }]
 }];
 
+const textViewerConfigFields: TinaField<false>[] = [{
+  name: 'base_url',
+  label: 'Base URL',
+  type: 'string'
+}, {
+  name: 'opt_in_field',
+  label: 'Opt-in field',
+  description: 'A boolean FairData user-defined field whose value should be used to determine whether to display the text viewer.',
+  type: 'string'
+}, {
+  name: 'file_path_field',
+  label: 'File Path Field',
+  type: 'string'
+}];
+
 const sortOptions = _.map(postMetadata, (field) => ({
   label: field.label,
   value: field.name
@@ -206,6 +221,11 @@ const Settings: Collection = {
           label: 'EditionCrafter config',
           type: 'object',
           fields: editioncrafterConfigFields
+        }, {
+          name: 'text_viewer_config',
+          label: 'HTML Text Viewer Config',
+          type: 'object',
+          fields: textViewerConfigFields
         }]
       }, {
         name: 'instances',
@@ -225,10 +245,20 @@ const Settings: Collection = {
             type: 'string'
           }]
         }, {
+          name: 'resources_field',
+          label: 'Resources Field',
+          description: 'Should be of the form `<relationship uuid>.<field uuid>` and point to a field in an Items model whose values are full URLs.',
+          type: 'string'
+        }, {
           name: 'editioncrafter_config',
           label: 'EditionCrafter config',
           type: 'object',
           fields: editioncrafterConfigFields
+        }, {
+          name: 'text_viewer_config',
+          label: 'HTML Text Viewer Config',
+          type: 'object',
+          fields: textViewerConfigFields
         }]
       }, {
         name: 'items',
@@ -248,10 +278,20 @@ const Settings: Collection = {
             type: 'string'
           }]
         }, {
+          name: 'resources_field',
+          label: 'Resources Field',
+          description: 'Should be of the form `<relationship uuid>.<field uuid>` and point to a field in an Items model whose values are full URLs.',
+          type: 'string'
+        }, {
           name: 'editioncrafter_config',
           label: 'EditionCrafter config',
           type: 'object',
           fields: editioncrafterConfigFields
+        }, {
+          name: 'text_viewer_config',
+          label: 'HTML Text Viewer Config',
+          type: 'object',
+          fields: textViewerConfigFields
         }]
       }, {
         name: 'organizations',
@@ -271,10 +311,20 @@ const Settings: Collection = {
             type: 'string'
           }]
         }, {
+          name: 'resources_field',
+          label: 'Resources Field',
+          description: 'Should be of the form `<relationship uuid>.<field uuid>` and point to a field in an Items model whose values are full URLs.',
+          type: 'string'
+        }, {
           name: 'editioncrafter_config',
           label: 'EditionCrafter config',
           type: 'object',
           fields: editioncrafterConfigFields
+        }, {
+          name: 'text_viewer_config',
+          label: 'HTML Text Viewer Config',
+          type: 'object',
+          fields: textViewerConfigFields
         }]
       }, {
         name: 'people',
@@ -294,10 +344,20 @@ const Settings: Collection = {
             type: 'string'
           }]
         }, {
+          name: 'resources_field',
+          label: 'Resources Field',
+          description: 'Should be of the form `<relationship uuid>.<field uuid>` and point to a field in an Items model whose values are full URLs.',
+          type: 'string'
+        }, {
           name: 'editioncrafter_config',
           label: 'EditionCrafter config',
           type: 'object',
           fields: editioncrafterConfigFields
+        }, {
+          name: 'text_viewer_config',
+          label: 'HTML Text Viewer Config',
+          type: 'object',
+          fields: textViewerConfigFields
         }]
       }, {
         name: 'places',
@@ -317,10 +377,20 @@ const Settings: Collection = {
             type: 'string'
           }]
         }, {
+          name: 'resources_field',
+          label: 'Resources Field',
+          description: 'Should be of the form `<relationship uuid>.<field uuid>` and point to a field in an Items model whose values are full URLs.',
+          type: 'string'
+        }, {
           name: 'editioncrafter_config',
           label: 'EditionCrafter config',
           type: 'object',
           fields: editioncrafterConfigFields
+        }, {
+          name: 'text_viewer_config',
+          label: 'HTML Text Viewer Config',
+          type: 'object',
+          fields: textViewerConfigFields
         }]
       }, {
         name: 'taxonomies',
@@ -340,10 +410,20 @@ const Settings: Collection = {
             type: 'string'
           }]
         }, {
+          name: 'resources_field',
+          label: 'Resources Field',
+          description: 'Should be of the form `<relationship uuid>.<field uuid>` and point to a field in an Items model whose values are full URLs.',
+          type: 'string'
+        }, {
           name: 'editioncrafter_config',
           label: 'EditionCrafter config',
           type: 'object',
           fields: editioncrafterConfigFields
+        }, {
+          name: 'text_viewer_config',
+          label: 'HTML Text Viewer Config',
+          type: 'object',
+          fields: textViewerConfigFields
         }]
       }, {
         name: 'works',
@@ -363,10 +443,20 @@ const Settings: Collection = {
             type: 'string'
           }]
         }, {
+          name: 'resources_field',
+          label: 'Resources Field',
+          description: 'Should be of the form `<relationship uuid>.<field uuid>` and point to a field in an Items model whose values are full URLs.',
+          type: 'string'
+        }, {
           name: 'editioncrafter_config',
           label: 'EditionCrafter config',
           type: 'object',
           fields: editioncrafterConfigFields
+        }, {
+          name: 'text_viewer_config',
+          label: 'HTML Text Viewer Config',
+          type: 'object',
+          fields: textViewerConfigFields
         }]
       }]
     }, {
@@ -632,6 +722,9 @@ const Settings: Collection = {
         }, {
           value: 'select',
           label: 'Select',
+        }, {
+          value: 'range',
+          label: 'Range'
         }]
       }]
     }, {
@@ -817,8 +910,8 @@ const Settings: Collection = {
       }, {
         name: 'exclude_fields',
         label: 'Exclude fields',
+        description: 'Comma separated list of fields to exclude from the search payload.',
         type: 'string',
-        list: true
       }, {
         name: 'facets',
         label: 'Facets',
