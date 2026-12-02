@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import { useMemo } from 'react';
-import { Pill } from '@performant-software/core-data/ssr';
+import ColoredTag from '@components/ColoredTag';
 import { HitComponentProps } from '@types';
 
 interface Props extends HitComponentProps {
@@ -18,13 +18,19 @@ const ListHit = (props: Props) => {
   return (
     <div className='flex gap-x-6 p-4 bg-white rounded-md shadow-xs hover:shadow-md'>
       <div className='flex flex-col grow divide-y divide-zinc-900/20'>
-        <div className='pb-2'>
+        <div className='pb-2 flex flex-col gap-1'>
           {props.highlightComponent
-            ? <props.highlightComponent hit={props.hit} className='font-bold text-neutral-950 break-all' attribute='name'/>
-            : <p className='font-bold text-neutral-950'>{props.hit.name}</p>
+            ? <props.highlightComponent hit={props.hit} className='text-base font-semibold text-neutral-950 break-all' attribute='name'/>
+            : <p className='text-base font-semibold text-neutral-950'>{props.hit.name}</p>
           }
+          {props.tags?.map(tg => (
+            <ColoredTag
+              key={tg.name}
+              value={tg.value}
+            />
+          ))}
         </div>
-        {(props.attributes.length > 0 || props.tags.length > 0) && (
+        {props.attributes.length > 0 && (
           <div className='py-2'>
             {props.attributes.length > 0 && (
               <ul className='w-full flex flex-row flex-wrap gap-x-16 gap-y-2'>
@@ -41,20 +47,6 @@ const ListHit = (props: Props) => {
                   </li>
                 ))}
               </ul>
-            )}
-            {props.tags.length > 0 && (
-              <li className='flex items-center gap-2 w-full'>
-                <span className="text-xs font-semibold text-black/50 uppercase">{props.labels.tags}</span>
-                {props.tags?.map(tg => (
-                  <Pill
-                    primary={tg.primary}
-                    secondary={tg.secondary}
-                    key={tg.name}
-                    label={tg.value}
-                    className='text-xs rounded-[5px]! px-2! py-1!'
-                  />
-                ))}
-              </li>
             )}
           </div>
         )}
