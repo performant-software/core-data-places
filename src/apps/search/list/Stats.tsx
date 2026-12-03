@@ -12,7 +12,7 @@ const Stats = () => {
   const formattedTotal = nbHits.toLocaleString();
 
   return (
-    <p className='text-nowrap'>
+    <p className='text-nowrap' role='status' aria-atomic='true' id='search-stats'>
       { t('ofResults', { start, end, total: formattedTotal }) }
     </p>
   );
