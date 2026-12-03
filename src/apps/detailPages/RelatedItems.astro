@@ -40,7 +40,7 @@ const showLinks = (uuid: string) => resourceField?.startsWith(uuid) || hasDetail
 {Object.keys(relationships).map((uuid) => (
   <div class='py-8 w-full'>
     <h4 class='capitalize font-header mb-4'>{t(uuid)}</h4>
-    <div class='flex flex-col gap-4 max-h-[500px] overflow-y-auto'>
+    <div class='flex flex-col gap-4 max-h-[500px] overflow-y-auto' tabindex='0'>
       {relationships[uuid].map((item) => (
         <>
           {showLinks(uuid) && (
