@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useEffect, useRef } from 'react';
+import { ReactNode, useCallback, useMemo, useRef } from 'react';
 import { useGeoSearch, useInfiniteHits, useInstantSearch, useSearchBox } from 'react-instantsearch';
 import { PersistentSearchStateContextProvider } from '@performant-software/core-data';
 
@@ -28,9 +28,35 @@ const MapSearchProvider = (props: { children: ReactNode }) => {
   const latest = useRef(infiniteHits);
   latest.current = infiniteHits;
 
-  useEffect(() => {
-    const { results, isLastPage } = infiniteHits;
-    debug('results', { page: results?.page, nbPages: results?.nbPages, isLastPage, status });
+  /**
+   * Gives a first page the hits of every page that InstantSearch has already cached for the same search.
+   */
+  const results = useMemo(() => {
+    // Temporary workaround for performant-software/react-components#618. A late copy of the first page can arrive
+    // after the later pages. The core-data package then starts its cache over with that page alone, while
+    // InstantSearch, whose own cache already holds every page, reports the last page and asks for no more.
+    const { results: received, hits } = infiniteHits;
+    const substitute = !!received && !received.__isArtificial && (received.page || 0) === 0
+      && hits.length > received.hits.length;
+
+    debug('results', JSON.stringify({
+      page: received?.page,
+      nbPages: received?.nbPages,
+      received: received?.hits?.length,
+      cached: hits.length,
+      isLastPage: infiniteHits.isLastPage,
+      status,
+      substitute
+    }));
+
+    if (!substitute) {
+      return received;
+    }
+
+    const withCachedHits = Object.create(received);
+    withCachedHits.hits = hits;
+
+    return withCachedHits;
   }, [infiniteHits.results]);
 
   /**
@@ -44,7 +70,7 @@ const MapSearchProvider = (props: { children: ReactNode }) => {
     const { results, showMore: showNextPage } = latest.current;
     const forward = isCurrentPage(results);
 
-    debug('showMore', { page: results?.page, statePage: results?._state?.page, forward });
+    debug('showMore', JSON.stringify({ page: results?.page, statePage: results?._state?.page, forward }));
 
     if (forward) {
       showNextPage();
@@ -53,7 +79,7 @@ const MapSearchProvider = (props: { children: ReactNode }) => {
 
   return (
     <PersistentSearchStateContextProvider
-      infiniteHits={{ ...infiniteHits, showMore }}
+      infiniteHits={{ ...infiniteHits, results, showMore }}
       geoSearch={geoSearch}
       searchBox={searchBox}
     >
