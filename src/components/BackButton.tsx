@@ -20,6 +20,7 @@ const BackButton = (props: Props) => {
       )}
       onClick={onClick}
       role='button'
+      aria-label='Go Back'
     >
       <Icon
         name='left_arrow'

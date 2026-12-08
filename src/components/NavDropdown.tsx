@@ -39,8 +39,8 @@ const NavDropdown = (props: Props) => {
       <DropdownMenu.Trigger
         asChild
       >
-        <div
-          className='flex items-center gap-x-2 cursor-pointer outline-hidden hover:bg-transparent'
+        <button
+          className='flex items-center gap-x-2 cursor-pointer hover:bg-transparent'
         >
           <NavItem
             active={props.active}
@@ -49,7 +49,7 @@ const NavDropdown = (props: Props) => {
           <Icon
             name='down'
           />
-        </div>
+        </button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
@@ -74,10 +74,11 @@ const NavDropdown = (props: Props) => {
           { _.map(props.items, (item, index) => (
             <DropdownMenu.Item
               className={clsx(
-                'py-2 hover:bg-neutral-100 outline-hidden',
+                'py-2 hover:bg-neutral-100 outline-hidden focus:bg-neutral-100',
                 { 'bg-neutral-100': item.active }
               )}
               key={index}
+              asChild
             >
               <a
                 key={item.name}
