@@ -27,6 +27,7 @@ export interface SearchConfig {
   name: string,
   route: string,
   geosearch?: boolean,
+  hide_export?: boolean,
   timeline?: {
     date_range_facet: string,
     event_path?: string,
