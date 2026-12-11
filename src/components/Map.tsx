@@ -1,8 +1,8 @@
+import OverlayLayer from '@components/OverlayLayer';
 import TranslationContext from '@contexts/TranslationContext';
 import {
   Icon,
   LayerMenu,
-  OverlayLayer,
   Peripleo as PeripleoUtils
 } from '@performant-software/core-data';
 import { Map as PeripleoMap, useLoadedMap, ZoomControl } from '@peripleo/maplibre';
@@ -110,7 +110,7 @@ const Map = (props: Props) => {
 
   const map = (
     <PeripleoMap
-      attributionControl={false}
+      attributionControl={{ compact: true }}
       className={clsx('grow', props.classNames?.root)}
       style={PeripleoUtils.toLayerStyle(baseLayer, baseLayer.name)}
     >

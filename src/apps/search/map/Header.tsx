@@ -77,7 +77,9 @@ const Header = (props: Props) => {
         { allowSave && (
           <SaveButton />
         )}
-        <ExportButton />
+        { !config.hide_export && (
+          <ExportButton />
+        )}
         <Button className='relative z-30' onClick={() => props.onMobileViewChange(props.mobileView === Views.map ? Views.list : Views.map)}>
           <p>{ props.mobileView === Views.map ? t('viewResultsList') : t('viewMap') }</p>
         </Button>
@@ -186,7 +188,9 @@ const Header = (props: Props) => {
             </Button>
           )}
         </div>
-        <ExportButton />
+        { !config.hide_export && (
+          <ExportButton />
+        )}
       </div>
     </>
   );

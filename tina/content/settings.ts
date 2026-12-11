@@ -464,6 +464,10 @@ const Settings: Collection = {
       ui: {
         component: TinaMapLayerDefaultSwitch,
       },
+    }, {
+      name: 'attribution',
+      label: 'Credit (shown on the map; links allowed)',
+      type: 'string'
     }]
   }, {
     name: 'result_filtering',
@@ -580,6 +584,10 @@ const Settings: Collection = {
     }, {
       name: 'geosearch',
       label: 'Geo-search',
+      type: 'boolean'
+    }, {
+      name: 'hide_export',
+      label: 'Hide the Export data button',
       type: 'boolean'
     }, {
       name: 'facets',
