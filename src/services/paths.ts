@@ -10,7 +10,7 @@ export const getPaths = async (params: any = {}) => {
 
   return {
     ...data,
-    paths: data.paths?.map((item) => ({
+    paths: data?.paths?.map((item) => ({
       ...item,
       body: null
     })),
