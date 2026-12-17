@@ -403,7 +403,7 @@ const { data: { people = [] } = {}, loading: peopleLoading } = useLoader(onLoadP
   const userDefined = useMemo(() => (
     _.chain(item?.user_defined || [])
       .values()
-      .filter((u) => Boolean(u.value))
+      .filter((u) => u.value !== null && u.value !== undefined && u.value !== '')
       .map(({ label, type, value }) => ({
         label,
         value: renderUserDefined(type, value)

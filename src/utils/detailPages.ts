@@ -36,7 +36,9 @@ export const getDisplayFields = (record: any, fields: { label: string, uuid: str
 
   if (record.user_defined) {
     for (const field of fields) {
-      if (record.user_defined[field.uuid]) {
+      const value = record.user_defined[field.uuid]?.value;
+
+      if (value !== null && value !== undefined && value !== '') {
         result.push({ label: field.label, value: record.user_defined[field.uuid] });
       }
     }
