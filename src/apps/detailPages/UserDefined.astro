@@ -12,7 +12,7 @@ const { DataTypes } = UserDefinedFieldUtils;
 {record.user_defined && Object.keys(record.user_defined).length > 0 && (
   <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6">
     {Object.keys(record.user_defined).map(uuid => (
-      (!excludes.includes(uuid) && !!record.user_defined[uuid].value) && <div class={clsx(
+      (!excludes.includes(uuid) && record.user_defined[uuid].value !== null && record.user_defined[uuid].value !== undefined && record.user_defined[uuid].value !== '') && <div class={clsx(
         'py-3',
         {'col-span-2': record.user_defined[uuid].type === DataTypes.richText}  
       )}>
