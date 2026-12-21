@@ -1,7 +1,16 @@
 import type { Config, Context } from '@netlify/edge-functions';
 
-const publicDomain = Netlify.env.get('PUBLIC_DOMAIN');
-const adminDomain = Netlify.env.get('ADMIN_DOMAIN');
+const publicDomain = Netlify.env.get('PUBLIC_DOMAIN')?.toLowerCase();
+const adminDomain = Netlify.env.get('ADMIN_DOMAIN')?.toLowerCase();
+
+// Netlify redirects *.netlify.app names to the site's primary custom domain, so redirecting to one would loop
+const isNetlifyAppDomain = (domain: string) => domain.endsWith('.netlify.app');
+
+const isEnabled = !!publicDomain
+  && !!adminDomain
+  && publicDomain !== adminDomain
+  && !isNetlifyAppDomain(publicDomain)
+  && !isNetlifyAppDomain(adminDomain);
 
 const secFetchHeaders = [
   'iframe',
@@ -15,7 +24,7 @@ const ignorePaths = [
 ]
 
 export default async (request: Request, context: Context) => {
-  if (!publicDomain || !adminDomain) {
+  if (!isEnabled) {
     return context.next();
   }
 
@@ -32,12 +41,13 @@ export default async (request: Request, context: Context) => {
   if (url.hostname === publicDomain && url.pathname.startsWith('/admin')) {
     url.hostname = adminDomain;
     url.port = '';
-    return Response.redirect(url.toString(), 301);
+    return Response.redirect(url.toString(), 302);
   }
 
   if (url.hostname === adminDomain && !url.pathname.startsWith('/admin')) {
     url.hostname = publicDomain;
-    return Response.redirect(url.toString(), 301);
+    url.port = '';
+    return Response.redirect(url.toString(), 302);
   }
 
   return context.next();

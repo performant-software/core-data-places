@@ -258,6 +258,17 @@ After the user is created, use the "Security Credentials" tab to create an acces
 
 Create a new site on Netlify deployed from the `core-data-places` repository. Set all of the environment variables in .env.example as appropriate. Currently, Core Data Places can only be hosted on Netlify in "server" mode, as the TinaCMS functions are dependent on Netlify functions.
 
+#### Domains
+
+A site can serve its public pages and its TinaCMS admin from separate domains. Set two environment variables on the Netlify site to enable the redirects between them (`netlify/edge-functions/redirect.ts`):
+
+- `PUBLIC_DOMAIN` — the public site's hostname (e.g. `example.org`). This must be a domain Netlify serves without redirecting, which in practice means the site's **primary** custom domain.
+- `ADMIN_DOMAIN` — the admin's hostname (e.g. `example.performant.studio`). Clerk requires a custom domain here of the form `*.performant.studio` (see below).
+
+With both set, `/admin` on `PUBLIC_DOMAIN` redirects to `ADMIN_DOMAIN`, and every other (that is, non-admin) path on `ADMIN_DOMAIN` redirects to `PUBLIC_DOMAIN`. The redirects are temporary (302), so a misconfiguration is not cached by browsers.
+
+The redirects are disabled if either variable is unset, if both are the same host, or if either is a `*.netlify.app` name. **Before launch**, while the public domain does not exist yet, leave `PUBLIC_DOMAIN` unset; this way the whole site is served from `ADMIN_DOMAIN`. At launch, add the public domain in Netlify, make it the primary domain, and then set `PUBLIC_DOMAIN`.
+
 #### Single Sign On (Clerk)
 
 As of v1.9.0, deployed sites authenticate the TinaCMS admin via **Clerk SSO**. The previous Keycloak and username/password (`tinacms-authjs`) paths have been removed — a non-local build now fails fast if the Clerk variables are missing. Set three environment variables on the Netlify site:
