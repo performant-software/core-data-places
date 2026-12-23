@@ -1,0 +1,48 @@
+---
+import UserDefinedField from '@apps/detailPages/UserDefinedField.astro';
+import UserDefinedFieldView from '@components/UserDefinedFieldView';
+import { hasDetailPage } from '@utils/detailPagePaths';
+import { hasUserDefinedValue } from '@utils/detailPages';
+import { getNameView } from '@utils/people';
+import type { Models } from '@types';
+
+/**
+ * Renders the related records for a single relationship as a compact, comma-separated
+ * list styled like a user-defined field. If `detailField` is provided, the value of that
+ * user-defined field on each related record is appended in parentheses.
+ */
+interface Props {
+  detailField?: string;
+  fullWidth?: boolean;
+  label: string;
+  model: Models;
+  records: any[];
+}
+
+const { detailField, fullWidth, label, model, records } = Astro.props;
+
+const lang = Astro.currentLocale;
+const showLinks = hasDetailPage(model);
+
+const resolveName = (record: any) => model === 'people' ? getNameView(record) : record.name;
+const resolveDetail = (record: any) => detailField && hasUserDefinedValue(record.user_defined?.[detailField])
+  ? record.user_defined[detailField]
+  : null;
+---
+<UserDefinedField
+  fullWidth={fullWidth}
+  label={label}
+>
+  {records.map((record, index) => (
+    <span>
+      {showLinks
+        ? <a class="underline" href={`/${lang}/${model}/${record.uuid}`}>{resolveName(record)}</a>
+        : resolveName(record)}
+      {resolveDetail(record) && (
+        <Fragment>
+          {' ('}<UserDefinedFieldView type={resolveDetail(record).type} value={resolveDetail(record).value} />{')'}
+        </Fragment>
+      )}{index < records.length - 1 && ', '}
+    </span>
+  ))}
+</UserDefinedField>

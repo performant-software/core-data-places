@@ -1,0 +1,92 @@
+---
+import Identifiers from '@apps/detailPages/Identifiers.astro';
+import RelatedEvents from '@apps/detailPages/RelatedEvents.astro';
+import RelatedInstances from '@apps/detailPages/RelatedInstances.astro';
+import RelatedItems from '@apps/detailPages/RelatedItems.astro';
+import RelatedMedia from '@apps/detailPages/RelatedMedia.astro';
+import RelatedOrganizations from '@apps/detailPages/RelatedOrganizations.astro';
+import RelatedPeople from '@apps/detailPages/RelatedPeople.astro';
+import RelatedPlaces from '@apps/detailPages/RelatedPlaces.astro';
+import RelatedTaxonomies from '@apps/detailPages/RelatedTaxonomies.astro';
+import RelatedWorks from '@apps/detailPages/RelatedWorks.astro';
+import UserDefined from '@apps/detailPages/UserDefined.astro';
+
+/**
+ * Default body of the record detail page. A project can override it by adding a
+ * `RecordDetailContent.astro` file to the `content/components` folder.
+ */
+interface Props {
+  excludes: string[];
+  lang: string;
+  model: string;
+  record: any;
+  resourceField?: string;
+  t: (key: string, values?: { [key: string]: string | number }) => string;
+}
+
+const { excludes, model, record, resourceField, t } = Astro.props;
+---
+
+<UserDefined
+  record={record}
+  excludes={excludes}
+  t={t}
+/>
+<Identifiers
+  record={record}
+  t={t}
+/>
+<RelatedMedia
+  model={model}
+  uuid={record.uuid}
+  server:defer
+/>
+<RelatedEvents
+  excludes={excludes}
+  model={model}
+  uuid={record.uuid}
+  server:defer
+/>
+<RelatedInstances
+  excludes={excludes}
+  model={model}
+  uuid={record.uuid}
+  server:defer
+/>
+<RelatedItems
+  excludes={excludes}
+  model={model}
+  uuid={record.uuid}
+  resourceField={resourceField}
+  server:defer
+/>
+<RelatedOrganizations
+  excludes={excludes}
+  model={model}
+  uuid={record.uuid}
+  server:defer
+/>
+<RelatedPlaces
+  excludes={excludes}
+  model={model}
+  uuid={record.uuid}
+  server:defer
+/>
+<RelatedPeople
+  excludes={excludes}
+  model={model}
+  uuid={record.uuid}
+  server:defer
+/>
+<RelatedTaxonomies
+  excludes={excludes}
+  model={model}
+  uuid={record.uuid}
+  server:defer
+/>
+<RelatedWorks
+  excludes={excludes}
+  model={model}
+  uuid={record.uuid}
+  server:defer
+/>

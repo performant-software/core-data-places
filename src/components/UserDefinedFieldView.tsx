@@ -17,7 +17,8 @@ interface Props {
 const UserDefinedFieldView = (props: Props) => {
   // TODO: Replace with our icons
   if (props.type === DataTypes.boolean) {
-    return props.value
+    // Boolean values may be serialized as strings
+    return props.value === true || props.value === 'true'
       ? <CheckIcon className='h-5 w-5 inline' aria-hidden='true' />
       : <XMarkIcon className='h-5 w-5 inline' aria-hidden='true' />;
   }

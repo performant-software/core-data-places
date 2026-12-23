@@ -1,29 +1,23 @@
 ---
-import UserDefinedFieldView from '@components/UserDefinedFieldView';
+import UserDefinedField from '@apps/detailPages/UserDefinedField.astro';
+import { hasUserDefinedValue } from '@utils/detailPages';
 import { UserDefinedFields as UserDefinedFieldUtils } from '@performant-software/shared-components';
-import clsx from 'clsx';
 
 const { record, excludes, t } = Astro.props
 
 const { DataTypes } = UserDefinedFieldUtils;
 
-
+const uuids = Object.keys(record.user_defined || {})
+  .filter((uuid) => !excludes.includes(uuid) && hasUserDefinedValue(record.user_defined[uuid]));
 ---
-{record.user_defined && Object.keys(record.user_defined).length > 0 && (
+{uuids.length > 0 && (
   <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6">
-    {Object.keys(record.user_defined).map(uuid => (
-      (!excludes.includes(uuid) && record.user_defined[uuid].value !== null && record.user_defined[uuid].value !== undefined && record.user_defined[uuid].value !== '') && <div class={clsx(
-        'py-3',
-        {'col-span-2': record.user_defined[uuid].type === DataTypes.richText}  
-      )}>
-        <p class="capitalize font-semibold font-body">{t(uuid)}</p>
-        <div class="text-neutral-800 break-words font-body">
-          <UserDefinedFieldView
-            type={record.user_defined[uuid].type}
-            value={record.user_defined[uuid].value}
-          />
-        </div>
-      </div>
+    {uuids.map(uuid => (
+      <UserDefinedField
+        field={record.user_defined[uuid]}
+        fullWidth={record.user_defined[uuid].type === DataTypes.richText}
+        label={t(uuid)}
+      />
     ))}
   </div>
 )}

@@ -15,7 +15,7 @@ vi.mock('@services/coreData/factory', () => ({
   }
 }));
 
-import { getDetailPagePaths } from '@utils/detailPages';
+import { getDetailPagePaths, groupRelationships } from '@utils/detailPages';
 
 describe('getDetailPagePaths', () => {
   test('returns one route per record per locale for a model with a configured detail page', async () => {
@@ -30,5 +30,26 @@ describe('getDetailPagePaths', () => {
     const routes = await getDetailPagePaths('places' as any);
 
     expect(routes).toEqual([]);
+  });
+});
+
+describe('groupRelationships', () => {
+  const records = [
+    { uuid: '1', project_model_relationship_uuid: 'a' },
+    { uuid: '2', project_model_relationship_uuid: 'b' },
+    { uuid: '3', project_model_relationship_uuid: 'b', project_model_relationship_inverse: true },
+    { uuid: '4', project_model_relationship_uuid: 'c' }
+  ];
+
+  test('groups by relationship, omitting excluded relationships', () => {
+    const relations = groupRelationships(records, ['c']);
+
+    expect(Object.keys(relations)).toEqual(['a', 'b', 'b_inverse']);
+  });
+
+  test('returns only the included relationships when includes is provided', () => {
+    const relations = groupRelationships(records, [], ['b']);
+
+    expect(Object.keys(relations)).toEqual(['b', 'b_inverse']);
   });
 });

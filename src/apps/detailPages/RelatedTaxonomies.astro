@@ -7,16 +7,17 @@ import { groupRelationships } from '@utils/detailPages';
 
 interface Props {
   excludes: string[];
+  includes?: string[];
   model: string;
   uuid: string;
 }
 
-const { excludes, model, uuid } = Astro.props;
+const { excludes, includes, model, uuid } = Astro.props;
 
 const lang = Astro.currentLocale;
 const service = ServiceFactory.getService(model);
 const { taxonomies } = await service.getRelatedTaxonomies(uuid);
-const relationships = groupRelationships(taxonomies, excludes);
+const relationships = groupRelationships(taxonomies, excludes, includes);
 const { t } = await getTranslations(lang);
 ---
 {Object.keys(relationships).map((uuid) => (

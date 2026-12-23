@@ -31,6 +31,14 @@ export const getCoverImage = (mediaContents?: any[]) => {
   return null
 }
 
+/**
+ * Returns true if the passed user-defined field has a displayable value.
+ * @param field
+ */
+export const hasUserDefinedValue = (field?: { value?: any }) => (
+  field?.value !== null && field?.value !== undefined && field?.value !== ''
+);
+
 export const getDisplayFields = (record: any, fields: { label: string, uuid: string }[]) => {
   const result = [];
 
@@ -72,12 +80,17 @@ const INVERSE_SUFFIX = '_inverse';
  * Groups a set of related records (e.g. related people) by relationship UUID.
  * @param relatedRecords
  * @param excludes
+ * @param includes if provided, only these relationship UUIDs are returned
  */
-export const groupRelationships = (relatedRecords: any[], excludes: string[]) => {
+export const groupRelationships = (relatedRecords: any[], excludes: string[], includes?: string[]) => {
   const relations = {}
 
   relatedRecords.forEach(rel => {
     if (excludes.includes(rel.project_model_relationship_uuid)) {
+      return
+    }
+
+    if (includes && !includes.includes(rel.project_model_relationship_uuid)) {
       return
     }
 

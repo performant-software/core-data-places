@@ -13,7 +13,7 @@ export const copyComponents = () => {
     fs.mkdirSync(components, { recursive: true });
   }
 
-  // Copy custom components to the appropriate place in the src directory
-  fs.cpSync(components, './src/components/custom/project', { recursive: true });
+  // Copy the defaults first so that same-named project components override them
   fs.cpSync('./src/components/custom/default', './src/components/custom/project', { recursive: true });
+  fs.cpSync(components, './src/components/custom/project', { recursive: true });
 }

@@ -1,0 +1,26 @@
+---
+import UserDefinedFieldView from '@components/UserDefinedFieldView';
+import clsx from 'clsx';
+
+// Slotted content, if any, is rendered in place of the field value.
+interface Props {
+  field?: { type: string, value: any };
+  fullWidth?: boolean;
+  label: string;
+}
+
+const { field, fullWidth, label } = Astro.props;
+---
+<div class={clsx('py-3', { 'col-span-2': fullWidth })}>
+  <p class="capitalize font-semibold font-body">{label}</p>
+  <div class="text-neutral-800 break-words font-body">
+    <slot>
+      {field && (
+        <UserDefinedFieldView
+          type={field.type}
+          value={field.value}
+        />
+      )}
+    </slot>
+  </div>
+</div>

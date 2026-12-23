@@ -1,0 +1,103 @@
+---
+import RelatedRecordsField from '@apps/detailPages/layout/RelatedRecordsField.astro';
+import UserDefinedField from '@apps/detailPages/UserDefinedField.astro';
+import ServiceFactory from '@services/coreData/factory';
+import { groupRelationships, hasUserDefinedValue } from '@utils/detailPages';
+import type { Models } from '@types';
+import _ from 'underscore';
+
+/**
+ * Renders a titled group of fields in a two-column grid, for use in custom record detail
+ * layouts. Each entry is a user-defined field (`uuid`), the related records for a
+ * relationship (`relationship` + `model`), or a plain value computed by the layout
+ * (`label` + `value`), rendered in the order given. Empty entries are
+ * hidden; the whole section is hidden if it has no values and no slotted content.
+ */
+interface UserDefinedEntry {
+  uuid: string;
+  width?: 'half' | 'full';
+}
+
+interface RelationshipEntry {
+  // Relationship UUID; append "_inverse" for the inverse side of the relationship
+  relationship: string;
+  // Model of the related records
+  model: Models;
+  // UUID of a user-defined field on the related record to show in parentheses
+  detailField?: string;
+  width?: 'half' | 'full';
+}
+
+interface ValueEntry {
+  label: string;
+  value?: string;
+  width?: 'half' | 'full';
+}
+
+interface Props {
+  fields: (UserDefinedEntry | RelationshipEntry | ValueEntry)[];
+  model: string;
+  record: any;
+  t: (key: string) => string;
+  title?: string;
+}
+
+const { fields, model, record, t, title } = Astro.props;
+
+// Fetch each related model once and group the records by relationship
+const service = ServiceFactory.getService(model);
+const relationships = {};
+
+for (const relatedModel of _.uniq(_.compact(_.pluck(fields, 'model')))) {
+  const response = await service.getRelatedModel(record.uuid, relatedModel);
+  relationships[relatedModel] = groupRelationships(response?.[relatedModel] || [], []);
+}
+
+const getRecords = (field: RelationshipEntry) => relationships[field.model]?.[field.relationship] || [];
+
+const displayFields = fields.filter((field) => {
+  if ('relationship' in field) {
+    return getRecords(field).length > 0;
+  }
+
+  if ('label' in field) {
+    return hasUserDefinedValue(field);
+  }
+
+  return hasUserDefinedValue(record.user_defined?.[field.uuid]);
+});
+---
+{(displayFields.length > 0 || Astro.slots.has('default')) && (
+  <section class="py-6">
+    {title && (
+      <h2 class="font-header text-2xl mb-2">{title}</h2>
+    )}
+    {displayFields.length > 0 && (
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6">
+        {displayFields.map((field) => 'relationship' in field ? (
+          <RelatedRecordsField
+            detailField={field.detailField}
+            fullWidth={field.width === 'full'}
+            label={t(field.relationship)}
+            model={field.model}
+            records={getRecords(field)}
+          />
+        ) : 'label' in field ? (
+          <UserDefinedField
+            fullWidth={field.width === 'full'}
+            label={field.label}
+          >
+            {field.value}
+          </UserDefinedField>
+        ) : (
+          <UserDefinedField
+            field={record.user_defined[field.uuid]}
+            fullWidth={field.width === 'full'}
+            label={t(field.uuid)}
+          />
+        ))}
+      </div>
+    )}
+    <slot />
+  </section>
+)}
